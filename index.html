@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumber Sira | Wisata Alam Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-light: #f8f8f8;
+            --glass-dark: rgba(255, 255, 255, 0.05);
+            --glass-light: rgba(0, 0, 0, 0.05);
+            --glass-border-dark: rgba(255, 255, 255, 0.15);
+            --glass-border-light: rgba(0, 0, 0, 0.15);
+            --rgb-gradient: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+            --text-dark: #ffffff;
+            --text-light: #1a1a1a;
+            --text-dim-dark: #c0c0c0;
+            --text-dim-light: #666666;
+            --accent: #00ffff;
+            --accent-light: #ff00ff;
+            --card-bg-dark: rgba(30, 30, 30, 0.8);
+            --card-bg-light: rgba(255, 255, 255, 0.9);
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Poppins', sans-serif; 
+            scroll-behavior: smooth; 
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+            transition: background-color 1s ease, color 1s ease;
+        }
+
+        body.light-mode {
+            background-color: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        /* Background Blobs */
+        .blob { 
+            position: fixed; 
+            width: 500px; 
+            height: 500px; 
+            background: var(--rgb-gradient); 
+            filter: blur(140px); 
+            opacity: 0.12; 
+            z-index: -1; 
+            border-radius: 50%; 
+            pointer-events: none; 
+        }
+        .blob-1 { top: -100px; left: -100px; animation: float 20s infinite alternate; }
+        .blob-2 { bottom: -100px; right: -100px; animation: float 25s infinite alternate-reverse; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(150px, 150px); } }
+
+        /* Bubble Elements */
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(0, 255, 255, 0.4));
+            border-radius: 50%;
+            opacity: 0.6;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), 
+                        inset 0 0 10px rgba(255, 255, 255, 0.5);
+            animation: float-up 15s infinite linear, shine 3s infinite alternate;
+            pointer-events: auto;
+            transition: transform 0.5s ease-out;
+            will-change: transform;
+        }
+
+        body.light-mode .bubble {
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 0, 255, 0.4));
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5), 
+                        inset 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(100vh) translateX(0) scale(0.8); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(100px) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes shine {
+            0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(0, 255, 255, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.6); }
+        }
+
+        /* Navbar */
+        .navbar { 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 20px 8%; 
+            background: rgba(10, 10, 10, 0.25); 
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            z-index: 1000; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        body.light-mode .navbar {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo { 
+            font-weight: 800; 
+            font-size: 1.5rem; 
+            letter-spacing: 2px; 
+            background: var(--rgb-gradient); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--rgb-gradient);
+            filter: blur(5px);
+            opacity: 0.7;
+        }
+        
+        .nav-links { display: flex; list-style: none; gap: 30px; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text-dark); 
+            font-size: 0.9rem; 
+            position: relative; 
+            transition: 0.3s; 
+            font-weight: 500;
+        }
+        
+        body.light-mode .nav-links a { color: var(--text-light); }
+        .nav-links a:hover { color: var(--accent); }
+        body.light-mode .nav-links a:hover { color: var(--accent-light); }
+        
+        .nav-links a::after { 
+            content: ''; 
+            position: absolute; 
+            bottom: -5px; 
+            left: 0; 
+            width: 0; 
+            height: 2px; 
+            background: var(--rgb-gradient); 
+            transition: 0.3s; 
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        .nav-auth { display: flex; gap: 10px; }
+        .btn-login, .btn-signup { 
+            padding: 8px 20px; 
+            border-radius: 5px; 
+            font-size: 0.9rem; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            text-decoration: none; 
+            font-weight: 500;
+        }
+        .btn-login { 
+            color: white; 
+            border: 1px solid var(--glass-border-dark); 
+            background: var(--glass-dark); 
+        }
+        body.light-mode .btn-login {
+            color: var(--text-light);
+            border: 1px solid var(--glass-border-light);
+            background: var(--glass-light);
+        }
+        .btn-signup { 
+            background: var(--rgb-gradient); 
+            color: white; 
+            font-weight: 600; 
+            border: 1px solid white; 
+        }
+        .btn-signup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(0, 255, 255, 0.6);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 60px;
+            height: 30px;
+            background-color: #333;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        body.light-mode .theme-toggle { background-color: #ddd; }
+        .theme-toggle-circle {
+            width: 26px;
+            height: 26px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        body.light-mode .theme-toggle-circle {
+            transform: translateX(30px);
+            background-color: #333;
+        }
+        .theme-icon { font-size: 16px; }
+
+        /* Robot Styles */
+        .robot-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 30px;
+            position: relative;
+            perspective: 1000px;
+        }
+        .robot {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(5deg) rotateY(0deg); }
+            50% { transform: translateY(-10px) rotateX(5deg) rotateY(5deg); }
+        }
+        .robot-body {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 50%, #e0e0e0 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                inset -10px -10px 20px rgba(0, 0, 0, 0.1),
+                inset 10px 10px 20px rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+        .robot-body::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 35%;
+            height: 35%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            filter: blur(8px);
+        }
+        .robot-face {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 70%;
+        }
+        .robot-eyes {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            display: flex;
+            justify-content: space-between;
+        }
+        .led-eye {
+            width: 25px;
+            height: 25px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .led-eye.active {
+            background: #00ffff;
+            box-shadow: 0 0 15px #00ffff, inset 0 0 8px rgba(255, 255, 255, 0.8);
+            animation: ledPulse 2s infinite;
+        }
+        @keyframes ledPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        .robot-mouth {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .mouth-dot {
+            width: 8px;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .mouth-dot.active {
+            background: #00ffff;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 4px rgba(255, 255, 255, 0.8);
+            animation: ledPulse 2s infinite;
+        }
+        .robot-cheek {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            top: 45%;
+            transition: all 0.3s ease;
+        }
+        .robot-cheek.left { left: 15%; }
+        .robot-cheek.right { right: 15%; }
+        .robot-cheek.active {
+            background: #ff6b6b;
+            box-shadow: 0 0 12px #ff6b6b, inset 0 0 6px rgba(255, 255, 255, 0.8);
+            animation: ledPulse 2s infinite;
+        }
+        .robot-antenna {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 25px;
+            background: linear-gradient(145deg, #bdc3c7 0%, #95a5a6 100%);
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .robot-antenna::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle, #4ecdc4 0%, #3aa39f 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #4ecdc4;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px #4ecdc4; transform: translateX(-50%) scale(1); }
+            50% { box-shadow: 0 0 25px #4ecdc4; transform: translateX(-50%) scale(1.1); }
+            100% { box-shadow: 0 0 15px #4ecdc4; transform: translateX(-50%) scale(1); }
+        }
+        .robot.idle .led-eye {
+            background: #00ffff;
+            box-shadow: 0 0 15px #00ffff, inset 0 0 8px rgba(255, 255, 255, 0.8);
+            animation: ledPulse 2s infinite;
+        }
+        .robot.idle .robot-mouth .mouth-dot:nth-child(2),
+        .robot.idle .robot-mouth .mouth-dot:nth-child(3),
+        .robot.idle .robot-mouth .mouth-dot:nth-child(4) {
+            background: #00ffff;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 4px rgba(255, 255, 255, 0.8);
+            animation: ledPulse 2s infinite;
+        }
+        .robot.error { animation: shake 0.6s ease-in-out; }
+        .robot.error .led-eye {
+            background: #ff6b6b !important;
+            box-shadow: 0 0 15px #ff6b6b, inset 0 0 8px rgba(255, 255, 255, 0.8) !important;
+            animation: ledPulse 0.5s infinite !important;
+            height: 15px !important; width: 15px !important;
+        }
+        .robot.error .robot-mouth .mouth-dot { background: #333 !important; box-shadow: none !important; animation: none !important; }
+        .robot.error .robot-mouth .mouth-dot:nth-child(1),
+        .robot.error .robot-mouth .mouth-dot:nth-child(5) {
+            background: #ff6b6b !important;
+            box-shadow: 0 0 10px #ff6b6b, inset 0 0 4px rgba(255, 255, 255, 0.8) !important;
+            animation: ledPulse 0.5s infinite !important;
+        }
+        .robot.success { animation: bounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .robot.success .led-eye {
+            background: #ffd700 !important;
+            box-shadow: 0 0 20px #ffd700, inset 0 0 10px rgba(255, 255, 255, 0.9) !important;
+            animation: ledPulse 0.8s infinite !important;
+            width: 30px !important; height: 30px !important;
+        }
+        .robot.success .robot-mouth .mouth-dot {
+            background: #ffd700 !important;
+            box-shadow: 0 0 12px #ffd700, inset 0 0 6px rgba(255, 255, 255, 0.9) !important;
+            animation: ledPulse 0.8s infinite !important;
+            width: 10px !important; height: 10px !important;
+        }
+        .robot.success .robot-cheek {
+            background: #ff6b6b !important;
+            box-shadow: 0 0 15px #ff6b6b, inset 0 0 8px rgba(255, 255, 255, 0.8) !important;
+            animation: ledPulse 0.8s infinite !important;
+            width: 20px !important; height: 20px !important;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px) rotate(-2deg); }
+            20%, 40%, 60%, 80% { transform: translateX(8px) rotate(2deg); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            25% { transform: translateY(-15px) scale(1.05, 0.95); }
+            50% { transform: translateY(-25px) scale(1.1, 0.9); }
+            75% { transform: translateY(-15px) scale(1.05, 0.95); }
+        }
+
+        /* Auth Modals */
+        .auth-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.9); 
+            z-index: 3000; 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            backdrop-filter: blur(10px); 
+        }
+        body.light-mode .auth-overlay { background: rgba(255,255,255,0.9); }
+        .auth-card { 
+            background: var(--glass-dark); 
+            border: 1px solid var(--glass-border-dark); 
+            padding: 40px; 
+            border-radius: 20px; 
+            width: 100%; 
+            max-width: 400px; 
+            position: relative; 
+            backdrop-filter: blur(20px); 
+        }
+        body.light-mode .auth-card {
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border-light);
+        }
+        .auth-card h2 { 
+            margin-bottom: 25px; 
+            text-align: center; 
+            letter-spacing: 1px;
+            background: var(--rgb-gradient); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+        }
+        .auth-form input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid var(--glass-border-dark); 
+            border-radius: 8px; 
+            color: white; 
+            outline: none; 
+        }
+        body.light-mode .auth-form input {
+            background: rgba(0,0,0,0.05);
+            border: 1px solid var(--glass-border-light);
+            color: var(--text-light);
+        }
+        .btn-submit { 
+            width: 100%; 
+            padding: 12px; 
+            background: var(--rgb-gradient); 
+            border: none; 
+            border-radius: 8px; 
+            color: white; 
+            font-weight: 600; 
+            cursor: pointer;
+        }
+        .auth-switch { 
+            text-align: center; 
+            margin-top: 20px; 
+            font-size: 0.85rem; 
+            color: var(--text-dim-dark); 
+        }
+        body.light-mode .auth-switch { color: var(--text-dim-light); }
+        .auth-switch span { 
+            color: var(--accent); 
+            cursor: pointer; 
+            text-decoration: underline; 
+        }
+        .close-auth { 
+            position: absolute; 
+            top: 15px; 
+            right: 20px; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+        }
+
+        /* Hero */
+        .hero { 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            padding: 0 20px; 
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+        .hero-content h1 { 
+            font-size: clamp(2.5rem, 8vw, 5.5rem); 
+            font-weight: 800; 
+            line-height: 1.1; 
+            margin-bottom: 20px;
+        }
+        .text-rgb { 
+            background: var(--rgb-gradient); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+        .hero-content p { 
+            font-size: 1.2rem; 
+            color: var(--text-dim-dark); 
+            max-width: 650px; 
+            margin: 0 auto 40px;
+        }
+        body.light-mode .hero-content p { color: var(--text-dim-light); }
+        .cta-btn { 
+            padding: 18px 45px; 
+            background: var(--glass-dark); 
+            border: 1px solid var(--glass-border-dark); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 50px; 
+            font-weight: 600; 
+            transition: 0.4s; 
+            cursor: pointer; 
+            display: inline-block; 
+        }
+        body.light-mode .cta-btn {
+            background: var(--glass-light);
+            border: 1px solid var(--glass-border-light);
+            color: var(--text-light);
+        }
+        .cta-btn:hover { 
+            background: var(--rgb-gradient); 
+            color: white; 
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4); 
+            transform: translateY(-5px); 
+        }
+
+        /* Sumber Sira Section & UPLOAD FEATURE REMOVED */
+        .sumber-sira {
+            padding: 120px 8%;
+            position: relative;
+        }
+        .sumber-sira-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .sumber-sira-content {
+            padding: 40px;
+            background: var(--card-bg-dark);
+            border: 1px solid var(--glass-border-dark);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: 0.5s;
+        }
+        body.light-mode .sumber-sira-content {
+            background: var(--card-bg-light);
+            border: 1px solid var(--glass-border-light);
+        }
+        .sumber-sira-content:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+        body.light-mode .sumber-sira-content:hover { border-color: var(--accent-light); }
+        
+        /* Image Container with FIXED IMAGE */
+        .sumber-sira-image {
+            height: 400px;
+            background: var(--card-bg-dark);
+            border: 1px solid var(--glass-border-dark);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            /* IMAGE URL FROM PREVIOUS REQUEST */
+            background-image: url('https://z-cdn-media.chatglm.cn/files/125ffcf9-f1b4-4f41-a899-df34a6deee91.jpeg?auth_key=1868455438-86ca9fc5d9894a128ee7c00c163253fb-0-0e960b0aac831b123357811fde470111'); 
+            background-size: cover;
+            background-position: center;
+            transition: 0.5s;
+            cursor: default;
+        }
+        
+        body.light-mode .sumber-sira-image { border: 1px solid var(--glass-border-light); }
+        .sumber-sira-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Removed overlay styles as we removed overlay from HTML */
+        .upload-overlay { display: none !important; }
+        
+        .sumber-sira-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.4));
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .sumber-sira-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            background: var(--rgb-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sumber-sira-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dim-dark);
+            margin-bottom: 30px;
+        }
+        body.light-mode .sumber-sira-text { color: var(--text-dim-light); }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+        .info-item { display: flex; align-items: center; gap: 15px; }
+        .info-icon { font-size: 1.5rem; color: var(--accent); }
+        body.light-mode .info-icon { color: var(--accent-light); }
+        .info-text { font-size: 1rem; }
+        .info-label { font-weight: 600; margin-bottom: 5px; }
+        .info-value { color: var(--text-dim-dark); }
+        body.light-mode .info-value { color: var(--text-dim-light); }
+
+        /* About & Facilities Section */
+        section { padding: 120px 8%; }
+        .section-title { 
+            text-align: center; 
+            font-size: 2.8rem; 
+            font-weight: 700; 
+            margin-bottom: 70px;
+            background: var(--rgb-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .about-grid, .facilities-grid, .aktivitas-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 30px; 
+        }
+        .about-card, .facility-card, .aktivitas-card { 
+            background: var(--card-bg-dark); 
+            border: 1px solid var(--glass-border-dark); 
+            border-radius: 20px; 
+            text-align: center; 
+            transition: 0.5s; 
+            backdrop-filter: blur(10px); 
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        body.light-mode .about-card, body.light-mode .facility-card, body.light-mode .aktivitas-card {
+            background: var(--card-bg-light);
+            border: 1px solid var(--glass-border-light);
+        }
+        .about-card:hover, .facility-card:hover, .aktivitas-card:hover { 
+            transform: translateY(-10px); 
+            border-color: var(--accent); 
+        }
+        body.light-mode .about-card:hover, body.light-mode .facility-card:hover, body.light-mode .aktivitas-card:hover {
+            border-color: var(--accent-light);
+        }
+        .about-card .icon, .facility-card .icon { 
+            font-size: 3rem; 
+            margin-bottom: 20px; 
+            display: block;
+        }
+
+        .facility-card::before, .aktivitas-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .facility-card:hover::before, .aktivitas-card:hover::before { opacity: 1; }
+        
+        .facility-icon-wrapper {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(145deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .facility-card:hover .facility-icon-wrapper {
+            transform: scale(1.1);
+            background: linear-gradient(145deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+        }
+        .facility-card .icon { font-size: 2.5rem; margin: 0; }
+        .facility-card h3, .aktivitas-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            z-index: 1;
+        }
+        body.light-mode .facility-card h3, body.light-mode .aktivitas-card h3 { color: var(--text-light); }
+        .facility-card p, .aktivitas-card p {
+            font-size: 0.95rem;
+            color: var(--text-dim-dark);
+            line-height: 1.6;
+            z-index: 1;
+        }
+        body.light-mode .facility-card p, body.light-mode .aktivitas-card p { color: var(--text-dim-light); }
+        .facility-status {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 12px;
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 1;
+        }
+        .facility-status.maintenance {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+        .about-card .icon, .facility-card .icon {
+            animation: float-icon 3s ease-in-out infinite;
+        }
+        .about-card:nth-child(1) .icon, .facility-card:nth-child(1) .icon { animation-delay: 0s; }
+        .about-card:nth-child(2) .icon, .facility-card:nth-child(2) .icon { animation-delay: 0.2s; }
+        .about-card:nth-child(3) .icon, .facility-card:nth-child(3) .icon { animation-delay: 0.4s; }
+        .about-card:nth-child(4) .icon, .facility-card:nth-child(4) .icon { animation-delay: 0.6s; }
+        .facility-card:nth-child(5) .icon { animation-delay: 0.8s; }
+        .facility-card:nth-child(6) .icon { animation-delay: 1s; }
+        .facility-card:nth-child(7) .icon { animation-delay: 1.2s; }
+        .facility-card:nth-child(8) .icon { animation-delay: 1.4s; }
+        .facility-card:nth-child(9) .icon { animation-delay: 1.6s; }
+        @keyframes float-icon {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Aktivitas Card Specific Styles (UPDATED IMAGES, NO UPLOAD) */
+        .aktivitas-image-container {
+            width: 100%;
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            background-color: #2a2a2a;
+            position: relative;
+            cursor: default; /* Static cursor */
+            overflow: hidden;
+        }
+        
+        .aktivitas-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+        }
+
+        /* Gallery - ULTIMATE FIX FOR ZOOM */
+        .gallery { overflow: hidden; padding: 120px 0; position: relative; }
+        .orbit-container { 
+            width: 100%; 
+            overflow: hidden; 
+            padding: 60px 0; 
+            cursor: grab; 
+            position: relative; 
+        }
+        .orbit-track { 
+            display: flex; 
+            gap: 40px; 
+            
+            /* Centering Logic */
+            padding-left: calc(50vw - 175px); /* 175px adalah setengah dari 350px */
+            
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); 
+            will-change: transform;
+        }
+        
+        /* Default Card Styles (Dark Mode) */
+        .gallery-card { 
+            min-width: 350px; 
+            width: 350px;
+            height: 230px; 
+            background: var(--card-bg-dark); 
+            border: 1px solid var(--glass-border-dark); 
+            border-radius: 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            filter: blur(4px) brightness(0.6); 
+            transform: scale(0.92); /* Kecil sedikit saat tidak aktif */
+            transition: transform 0.5s ease, filter 0.5s ease; 
+            position: relative; 
+            overflow: hidden; 
+            flex-shrink: 0;
+        }
+        
+        /* Default Active State (Dark Mode) */
+        .gallery-card.active { 
+            filter: blur(0) brightness(1); 
+            transform: scale(1.02); /* Sedikit membesar saat aktif */
+            border-color: var(--accent); 
+            z-index: 2;
+        }
+
+        /* LIGHT MODE SPECIFIC OVERRIDES (PENTING) */
+        body.light-mode .gallery-card {
+            background: var(--card-bg-light);
+            border: 1px solid var(--glass-border-light);
+            /* Ukuran Hardcoded di Light Mode */
+            min-width: 350px !important; 
+            width: 350px !important;
+            height: 230px !important;
+            transform: scale(0.92) !important; /* Paksa scale default */
+        }
+        
+        /* Active State di Light Mode - TIDAK NGEZOOM */
+        body.light-mode .gallery-card.active {
+            border-color: var(--accent-light);
+            /* Paksa transform scale sama persis dengan default (tidak ada zoom) */
+            transform: scale(0.92) !important; 
+            filter: blur(0) brightness(1) !important; /* Pastikan terlihat jelas */
+        }
+        
+        .gallery-image-container {
+            width: 95%;
+            height: 90%;
+            background: #111;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        body.light-mode .gallery-image-container { 
+            background: #eee; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* NEW: Gallery Navigation Buttons */
+        .gallery-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        body.light-mode .gallery-nav-btn {
+            background: rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.2);
+            color: var(--text-light);
+        }
+
+        .gallery-nav-btn:hover {
+            background: var(--rgb-gradient);
+            border-color: transparent;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+        }
+
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        /* =========================================
+           NEW BOOKING STYLES (WIZARD)
+           ========================================= */
+        .booking-wrapper { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: var(--card-bg-dark); 
+            padding: 40px; 
+            border-radius: 30px; 
+            border: 1px solid var(--glass-border-dark);
+            position: relative;
+        }
+        body.light-mode .booking-wrapper {
+            background: var(--card-bg-light);
+            border: 1px solid var(--glass-border-light);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .progress-container::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--glass-border-dark);
+            z-index: 0;
+            transform: translateY(-50%);
+        }
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-dark);
+            border: 2px solid var(--text-dim-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            z-index: 1;
+            transition: 0.3s;
+            position: relative;
+        }
+        body.light-mode .step-indicator { background: var(--bg-light); border-color: var(--text-dim-light); }
+        .step-indicator.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent);
+        }
+        .step-indicator.completed {
+            border-color: #00ff88;
+            background: #00ff88;
+            color: #000;
+        }
+
+        /* Wizard Steps */
+        .wizard-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .wizard-step.active-step {
+            display: block;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Form Inputs */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-dim-dark); }
+        body.light-mode .form-label { color: var(--text-dim-light); }
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border-dark);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        body.light-mode .form-input {
+            background: rgba(0,0,0,0.05);
+            border: 1px solid var(--glass-border-light);
+            color: var(--text-light);
+        }
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        /* Ticket Selection */
+        .ticket-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .ticket-type {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border-dark);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        body.light-mode .ticket-type { background: rgba(0,0,0,0.03); border: 1px solid var(--glass-border-light); }
+        .ticket-price { font-size: 1.2rem; color: var(--accent); font-weight: 700; margin: 5px 0 15px; }
+        body.light-mode .ticket-price { color: var(--accent-light); }
+
+        /* Payment Options */
+        .payment-options { display: grid; gap: 15px; }
+        .payment-option {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border-dark);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        body.light-mode .payment-option { background: rgba(0,0,0,0.03); border: 1px solid var(--glass-border-light); }
+        .payment-option:hover, .payment-option.selected {
+            border-color: var(--accent);
+            background: rgba(0, 255, 255, 0.1);
+        }
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-dim-dark);
+            border-radius: 50%;
+            margin-right: 15px;
+            position: relative;
+        }
+        .payment-option.selected .radio-circle::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px; height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        /* Review Section */
+        .review-box {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .review-row { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .review-row:last-child { border: none; margin-bottom: 0; padding-bottom: 0; }
+        .review-total { font-size: 1.5rem; font-weight: 800; color: var(--accent); text-align: right; margin-top: 20px; }
+        body.light-mode .review-total { color: var(--accent-light); }
+
+        /* Navigation Buttons */
+        .wizard-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        .btn-prev { 
+            padding: 12px 30px; 
+            border-radius: 50px; 
+            border: 1px solid var(--glass-border-dark); 
+            background: transparent; 
+            color: var(--text-dark); 
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+        body.light-mode .btn-prev { border-color: var(--glass-border-light); color: var(--text-light); }
+        .btn-next { 
+            padding: 12px 30px; 
+            border-radius: 50px; 
+            border: none; 
+            background: var(--rgb-gradient); 
+            color: white; 
+            font-weight: 700; 
+            cursor: pointer; 
+            box-shadow: 0 5px 15px rgba(0,255,255,0.3);
+            transition: 0.3s;
+        }
+        .btn-next:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,255,255,0.5); }
+
+        /* Ticket Modal (Final Result) */
+        .ticket-modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.95); 
+            z-index: 5000; 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .ticket-paper {
+            background: white;
+            color: #1a1a1a;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .ticket-header {
+            background: var(--rgb-gradient);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        .ticket-body { padding: 30px 20px; text-align: center; }
+        .qr-code img { width: 150px; height: 150px; margin: 20px auto; display: block; }
+        .ticket-footer {
+            background: #f0f0f0;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+            border-top: 2px dashed #ccc;
+        }
+        .ticket-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .btn-action {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Maps Section */
+        .maps-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg-dark);
+            border: 1px solid var(--glass-border-dark);
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        body.light-mode .maps-container {
+            background: var(--card-bg-light);
+            border: 1px solid var(--glass-border-light);
+        }
+        .map-header {
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--glass-border-dark);
+        }
+        body.light-mode .map-header {
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid var(--glass-border-light);
+        }
+        .map-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: var(--rgb-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .map-address {
+            font-size: 1rem;
+            color: var(--text-dim-dark);
+            margin-bottom: 15px;
+        }
+        body.light-mode .map-address { color: var(--text-dim-light); }
+        .map-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--rgb-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .map-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+        .map-iframe-container { height: 400px; position: relative; }
+        .map-iframe { width: 100%; height: 100%; border: none; }
+
+        /* Footer */
+        .footer { 
+            padding: 60px 8%; 
+            text-align: center; 
+            border-top: 1px solid var(--glass-border-dark); 
+        }
+        body.light-mode .footer { border-top: 1px solid var(--glass-border-light); }
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(30px); 
+            transition: 1s ease; 
+        }
+        .reveal.visible { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .sumber-sira-container { grid-template-columns: 1fr; }
+            .gallery-card { 
+                min-width: 280px; 
+                width: 280px;
+                height: 180px;
+            }
+            
+            /* Light Mode Mobile Override */
+            body.light-mode .gallery-card {
+                min-width: 280px !important;
+                width: 280px !important;
+                height: 180px !important;
+            }
+            
+            .orbit-track {
+                /* Mobile centering adjustment: 50vw - 140px (half of 280px) */
+                padding-left: calc(50vw - 140px);
+            }
+            .ticket-selection { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="bubble-container" id="bubbleContainer"></div>
+
+    <!-- Auth Overlay (Original) -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-card">
+            <span class="close-auth" id="closeAuth">&times;</span>
+            <div class="robot-container">
+                <div class="robot idle" id="robot">
+                    <div class="robot-body">
+                        <div class="robot-antenna"></div>
+                        <div class="robot-face">
+                            <div class="robot-eyes">
+                                <div class="led-eye"></div>
+                                <div class="led-eye"></div>
+                            </div>
+                            <div class="robot-mouth">
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                            </div>
+                            <div class="robot-cheek left"></div>
+                            <div class="robot-cheek right"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="loginForm">
+                <h2>LOGIN</h2>
+                <form class="auth-form" id="loginFormElement">
+                    <input type="email" id="loginEmail" placeholder="Email Address" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="btn-submit">Sign In</button>
+                </form>
+                <div class="auth-switch">Belum punya akun? <span onclick="switchAuth('signup')">Sign Up</span></div>
+            </div>
+            <div id="signupForm" style="display: none;">
+                <h2>SIGN UP</h2>
+                <form class="auth-form" id="signupFormElement">
+                    <input type="text" placeholder="Full Name" required>
+                    <input type="email" placeholder="Email Address" required>
+                    <input type="password" placeholder="Password" required>
+                    <button type="submit" class="btn-submit">Create Account</button>
+                </form>
+                <div class="auth-switch">Sudah punya akun? <span onclick="switchAuth('login')">Login</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Modal (Robot Helper) -->
+    <div class="auth-overlay" id="processingOverlay">
+        <div class="auth-card">
+            <div class="robot-container">
+                <div class="robot" id="processingRobot">
+                    <div class="robot-body">
+                        <div class="robot-antenna"></div>
+                        <div class="robot-face">
+                            <div class="robot-eyes">
+                                <div class="led-eye"></div>
+                                <div class="led-eye"></div>
+                            </div>
+                            <div class="robot-mouth">
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                                <div class="mouth-dot"></div>
+                            </div>
+                            <div class="robot-cheek left"></div>
+                            <div class="robot-cheek right"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 id="processingText">Memproses...</h3>
+            <p style="color:var(--text-dim-dark)">Mohon tunggu sebentar.</p>
+        </div>
+    </div>
+
+    <!-- Final Ticket Modal -->
+    <div id="ticket-modal" class="ticket-modal">
+        <div class="ticket-paper">
+            <div class="ticket-header">
+                <h2>SUMBERSIRA</h2>
+                <p>E-TICKET</p>
+            </div>
+            <div class="ticket-body">
+                <h3 id="ticketName">Pengunjung</h3>
+                <p id="ticketDate" style="color:#666; margin-bottom:10px;">Senin, 1 Jan 2024</p>
+                <div style="background:#f9f9f9; padding:15px; border-radius:10px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                        <span>Dewasa</span>
+                        <span id="ticketAdultQty">0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                        <span>Anak</span>
+                        <span id="ticketChildQty">0</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-weight:700; margin-top:5px; border-top:1px solid #ddd; padding-top:5px;">
+                        <span>Total</span>
+                        <span id="ticketTotal">Rp 0</span>
+                    </div>
+                </div>
+                
+                <div class="qr-code">
+                    <img id="qrImage" src="" alt="QR Code">
+                </div>
+                <p style="font-size:0.8rem; color:#999; margin-bottom:20px;">Kode Booking: <span id="bookingCode" style="font-weight:bold; color:#333;">XX-XX-XX</span></p>
+                
+                <div class="ticket-actions">
+                    <button class="btn-action" style="background:#25D366;" onclick="sendToWhatsApp()"><i class="fab fa-whatsapp"></i> WA</button>
+                    <button class="btn-action" style="background:#0088cc;" onclick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+                </div>
+            </div>
+            <div class="ticket-footer">
+                Tunjukkan QR Code ini di pintu masuk
+            </div>
+            <button onclick="closeTicketModal()" style="position:absolute; top:10px; right:15px; background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">SUMBERSIRA</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#sumber-sira">About</a></li>
+            <li><a href="#about">Keunggulan</a></li>
+            <li><a href="#facilities">Fasilitas</a></li>
+            <li><a href="#aktivitas">Aktivitas</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#booking">Booking</a></li>
+            <li><a href="#maps">Maps</a></li>
+        </ul>
+        <div class="nav-controls">
+            <div class="theme-toggle" id="themeToggle">
+                <div class="theme-toggle-circle">
+                    <span class="theme-icon" id="themeIcon">🌙</span>
+                </div>
+            </div>
+            <div class="nav-auth">
+                <button class="btn-login" id="openLogin">Login</button>
+                <button class="btn-signup" id="openSignup">Sign Up</button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="parallax" data-speed="2">Eksplorasi <span class="text-rgb" data-text="Kemurnian">Kemurnian</span> Alam</h1>
+            <p class="parallax" data-speed="1.2">Destinasi wisata air premium dengan harmoni alam yang menenangkan jiwa dan memberikan pengalaman baru.</p>
+            <a href="#booking" class="cta-btn">Pesan Tiket Sekarang</a>
+        </div>
+    </section>
+
+    <section id="sumber-sira" class="sumber-sira">
+        <div class="section-title reveal">Informasi Sumber Sira</div>
+        <div class="sumber-sira-container reveal">
+            <div class="sumber-sira-content">
+                <h2 class="sumber-sira-title">Wisata Sumber Sira</h2>
+                <p class="sumber-sira-text">
+                    Wisata Sumber Sira adalah destinasi wisata alam berbasis mata air alami yang terletak di Desa Putukrejo, Kecamatan Gondanglegi, Kabupaten Malang, Jawa Timur. Tempat ini terkenal dengan airnya yang sangat jernih, pemandangan asri, serta suasana alami yang menenangkan.
+                    <br><br>
+                    Nikmati keindahan branding "SUMBERSIRA" yang megah di tengah keasrian alam.
+                </p>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-icon">🕐</span>
+                        <div class="info-text">
+                            <div class="info-label">Jam Operasional</div>
+                            <div class="info-value">Setiap hari, 07.00 - 17.00 WIB</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🚗</span>
+                        <div class="info-text">
+                            <div class="info-label">Akses Kendaraan</div>
+                            <div class="info-value">Roda dua & roda empat</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📍</span>
+                        <div class="info-text">
+                            <div class="info-label">Lokasi</div>
+                            <div class="info-value">Desa Putukrejo, Gondanglegi</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🛣️</span>
+                        <div class="info-text">
+                            <div class="info-label">Kondisi Jalan</div>
+                            <div class="info-value">Baik & nyaman</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sumber Sira Image (STATIC, NO UPLOAD) -->
+            <div class="sumber-sira-image">
+            </div>
+
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="section-title reveal">Keunggulan Kami</div>
+        <div class="about-grid">
+            <div class="about-card reveal">
+                <span class="icon">💧</span>
+                <h3>Air Jernih Alami</h3>
+                <p>Sumber mata air pegunungan murni yang menyegarkan.</p>
+            </div>
+            <div class="about-card reveal">
+                <span class="icon">👨‍👩‍👧‍👦</span>
+                <h3>Cocok Untuk Semua</h3>
+                <p>Fasilitas lengkap untuk keluarga dan petualang.</p>
+            </div>
+            <div class="about-card reveal">
+                <span class="icon">🌿</span>
+                <h3>Lingkungan Terjaga</h3>
+                <p>Komitmen kami pada pelestarian ekosistem lokal.</p>
+            </div>
+            <div class="about-card reveal">
+                <span class="icon">🧘</span>
+                <h3>Wisata Tenang</h3>
+                <p>Area meditasi dan relaksasi di pinggir danau.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="facilities" class="facilities">
+        <div class="section-title reveal">Fasilitas Kami</div>
+        <div class="facilities-grid">
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🚗</span>
+                </div>
+                <h3>Area Parkir</h3>
+                <p>Area parkir luas dan aman untuk kendaraan roda dua dan empat dengan kapasitas hingga 200 kendaraan.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🚻</span>
+                </div>
+                <h3>Toilet</h3>
+                <p>Toilet bersih dan terawang dengan fasilitas lengkap, tersebar di beberapa titik area wisata.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🕌</span>
+                </div>
+                <h3>Mushola</h3>
+                <p>Mushola nyaman dan bersih dengan fasilitas wudhu, tempat shalat pria dan wanita terpisah.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🍽️</span>
+                </div>
+                <h3>Kantin</h3>
+                <p>Kantin dengan berbagai menu makanan dan minuman tradisional maupun modern dengan harga terjangkau.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🎠</span>
+                </div>
+                <h3>Area Bermain</h3>
+                <p>Area bermain anak dengan permainan tradisional dan modern yang aman dan menyenangkan.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🏛️</span>
+                </div>
+                <h3>Gazebo</h3>
+                <p>Gazebo-gazebo nyaman untuk bersantai menikmati pemandangan sambil beristirahat.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">📸</span>
+                </div>
+                <h3>Spot Foto</h3>
+                <p>Berbagai spot foto instagramable dengan latar belakang alam yang memukau dan unik.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🛍️</span>
+                </div>
+                <h3>Souvenir Shop</h3>
+                <p>Toko souvenir menjual berbagai cenderamata khas Sumber Sira dan produk lokal.</p>
+                <span class="facility-status">Tersedia</span>
+            </div>
+            <div class="facility-card reveal">
+                <div class="facility-icon-wrapper">
+                    <span class="icon">🏊</span>
+                </div>
+                <h3>Kolam Renang</h3>
+                <p>Kolam renang alami dengan air jernih dari sumber mata air, aman untuk semua usia.</p>
+                <span class="facility-status maintenance">Dalam Perbaikan</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Aktivitas Section WITH UPDATED IMAGES -->
+    <section id="aktivitas" class="aktivitas">
+        <div class="section-title reveal">Aktivitas Kami</div>
+        <div class="aktivitas-grid">
+            
+            <!-- Aktivitas 1: Snorkeling -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 1.jpg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/823a32c8-57ab-422c-b616-977e75a26564.jpg?auth_key=1868463084-1c4ea55dc4454dd594d31a9362ef9d2f-0-3e239d82c1d67b9496a84019fd2fba1a');"></div>
+                <div class="aktivitas-content">
+                    <h3>Snorkeling Air Tawar</h3>
+                    <p>Pengunjung dapat menikmati kejernihan air Sumber Sira sambil melihat tanaman air dan ikan-ikan kecil yang hidup alami di dasar sumber.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 2: Berenang -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 2.jpeg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/500a3ca1-6e25-4811-89e1-8fb9d1deedf0.jpeg?auth_key=1868463084-d2c06f8abc0b4d67a52610c0f238b92e-0-74135d4209b3d7b59bc5f46bd64ed480');"></div>
+                <div class="aktivitas-content">
+                    <h3>Berenang</h3>
+                    <p>Arus air yang tenang membuat area ini aman untuk berenang santai bagi pengunjung dari berbagai usia.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 3: Fotografi & Videografi -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 3.jpg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/c576bc67-6837-497f-9658-bd596a4048b2.jpg?auth_key=1868463084-343e313e8a4d4af683884b1aacbf08a2-0-8787603177cd158b72ac0f66d53bf971');"></div>
+                <div class="aktivitas-content">
+                    <h3>Fotografi & Videografi</h3>
+                    <p>Kejernihan air dan pencahayaan alami menjadikan Sumber Sira lokasi favorit untuk fotografi, termasuk foto dan video bawah air.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 4: Bermain Ban atau Pelampung -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 4.jpeg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/6c8b3531-2191-4d35-9578-e1abe8e73da4.jpeg?auth_key=1868463084-5a5aacd0382e429ba830c75377c100a1-0-82cb6799918271f61e1c95cc391244c5');"></div>
+                <div class="aktivitas-content">
+                    <h3>Bermain Ban atau Pelampung</h3>
+                    <p>Pengunjung dapat bersantai di atas ban sambil mengikuti aliran air yang mengalir perlahan.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 5: Piknik di Area Sekitar Sumber -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 5.jpeg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/aae91697-64ac-43b3-85ef-8ce16c2fe033.jpeg?auth_key=1868463084-633441bd189147acbf564b97c633f6e0-0-8cd64ed7885d1ac46d32fecb8599d0df');"></div>
+                <div class="aktivitas-content">
+                    <h3>Piknik di Area Sekitar Sumber</h3>
+                    <p>Area yang teduh di sekitar sumber cocok untuk beristirahat dan menikmati bekal bersama keluarga atau teman.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 6: Wisata Edukasi Lingkungan -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 6.jpeg -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/142821a1-65ad-4c64-ad40-73fa9b185081.jpeg?auth_key=1868463084-c1bdfb2d39694b599a83d8d723e7ef97-0-c22dd5549e0cfcad5e1a627e4d82f324');"></div>
+                <div class="aktivitas-content">
+                    <h3>Wisata Edukasi Lingkungan</h3>
+                    <p>Sumber Sira juga dapat menjadi sarana edukasi mengenai mata air alami dan pentingnya menjaga kelestarian lingkungan.</p>
+                </div>
+            </div>
+
+            <!-- Aktivitas 7: Bermain Air untuk Anak-anak -->
+            <div class="aktivitas-card reveal">
+                <!-- Image 7.jpeg (UPDATED URL) -->
+                <div class="aktivitas-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/73d1ae6a-7bdf-4205-9f4b-1556d7074afd.jpeg?auth_key=1868463973-c46d8c23c7964a7983ce20d9b612b52f-0-d4b2ea5d06a25bc5ae35b4dd10048cb3');"></div>
+                <div class="aktivitas-content">
+                    <h3>Bermain Air untuk Anak-anak</h3>
+                    <p>Tersedia area dangkal yang relatif aman bagi anak-anak dengan tetap memperhatikan pengawasan orang tua.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="gallery" class="gallery">
+        <div class="section-title reveal">Visual Experience</div>
+        <p style="text-align: center; color: var(--text-dim-dark); margin-bottom: 20px;">Geser untuk melihat galeri</p>
+        <div class="orbit-container" id="orbitContainer">
+            
+            <!-- Navigation Buttons -->
+            <button class="gallery-nav-btn prev-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+            <button class="gallery-nav-btn next-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+
+            <div class="orbit-track" id="orbitTrack">
+                
+                <!-- Gallery Item 1 -->
+                <div class="gallery-card">
+                    <div class="gallery-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/ca16b9fc-c8cf-46c5-b7a3-dcf891c663fc.jpg?auth_key=1868701856-673ca70224f64477ab4be614334a8bb3-0-6c80bc06273f69323b67e69255a5b5bd');"></div>
+                </div>
+
+                <!-- Gallery Item 2 -->
+                <div class="gallery-card active">
+                    <div class="gallery-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/7db3dc02-f434-4ceb-903e-542e6011315b.jpg?auth_key=1868701856-0004173a6313498bafc70c0c7deb2981-0-0d97a986d9cfc6433526db2439d7fe20');"></div>
+                </div>
+
+                <!-- Gallery Item 3 -->
+                <div class="gallery-card">
+                    <div class="gallery-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/6801b4f9-7d05-4018-b4ec-8e3579f45e65.jpg?auth_key=1868701856-45bcff3fa3a7462c9a94188cebd08a01-0-793ce7c6c61e3e582165a7dd02cc99b3');"></div>
+                </div>
+
+                <!-- Gallery Item 4 -->
+                <div class="gallery-card">
+                    <div class="gallery-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/347fcedd-35a9-48d0-b5b3-daba009dca00.jpg?auth_key=1868701856-4a01127db5e8492cab5933b7d4bf3db0-0-83b13a335db50adebc3bc716e4f760e8');"></div>
+                </div>
+
+                <!-- Gallery Item 5 -->
+                <div class="gallery-card">
+                    <div class="gallery-image-container" style="background-image: url('https://z-cdn-media.chatglm.cn/files/ba29c0ae-b0aa-4039-b5ba-ba7890426464.jpg?auth_key=1868701856-dde2c594b6ac4a648fdde5dbb6f6fa7b-0-4547320bc605542f2ed6b5c290955bef');"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         NEW BOOKING SECTION START
+         ========================================= -->
+    <section id="booking" class="booking">
+        <div class="section-title reveal">Reservasi Tiket</div>
+        
+        <div class="booking-wrapper reveal">
+            <!-- Progress Steps -->
+            <div class="progress-container">
+                <div class="step-indicator active" id="stepIndicator1">1</div>
+                <div class="step-indicator" id="stepIndicator2">2</div>
+                <div class="step-indicator" id="stepIndicator3">3</div>
+                <div class="step-indicator" id="stepIndicator4">4</div>
+            </div>
+
+            <!-- STEP 1: Pilih Tiket -->
+            <div class="wizard-step active-step" id="step1">
+                <h3 style="margin-bottom:20px;">Pilih Tanggal & Jumlah Tiket</h3>
+                <div class="form-group">
+                    <label class="form-label">📅 Tanggal Kunjungan</label>
+                    <input type="date" class="form-input" id="visitDate">
+                </div>
+                
+                <div class="ticket-selection">
+                    <div class="ticket-type">
+                        <label class="form-label">Dewasa</label>
+                        <div class="ticket-price">Rp 15.000</div>
+                        <input type="number" class="form-input" id="adultQty" value="1" min="0" onchange="calculateTotal()">
+                    </div>
+                    <div class="ticket-type">
+                        <label class="form-label">Anak-anak</label>
+                        <div class="ticket-price">Rp 10.000</div>
+                        <input type="number" class="form-input" id="childQty" value="0" min="0" onchange="calculateTotal()">
+                    </div>
+                </div>
+
+                <div class="review-row">
+                    <span>Estimasi Total:</span>
+                    <span class="ticket-price" id="estTotal">Rp 15.000</span>
+                </div>
+
+                <div class="wizard-buttons" style="justify-content: flex-end;">
+                    <button class="btn-next" onclick="nextStep(2)">Lanjutkan <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Data Diri -->
+            <div class="wizard-step" id="step2">
+                <h3 style="margin-bottom:20px;">Isi Data Pemesan</h3>
+                <p style="margin-bottom:20px; font-size:0.9rem; color:var(--text-dim-dark);">Data ini digunakan untuk e-ticket.</p>
+                
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-input" id="custName" placeholder="Contoh: Budi Santoso">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="custEmail" placeholder="budi@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nomor WhatsApp</label>
+                    <input type="tel" class="form-input" id="custPhone" placeholder="0812xxxx">
+                </div>
+
+                <div class="wizard-buttons">
+                    <button class="btn-prev" onclick="prevStep(1)">Kembali</button>
+                    <button class="btn-next" onclick="nextStep(3)">Lanjutkan <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Review -->
+            <div class="wizard-step" id="step3">
+                <h3 style="margin-bottom:20px;">Ringkasan Pesanan</h3>
+                
+                <div class="review-box">
+                    <div class="review-row">
+                        <span>Nama Wisata</span>
+                        <strong>Sumber Sira</strong>
+                    </div>
+                    <div class="review-row">
+                        <span>Tanggal</span>
+                        <strong id="reviewDate">-</strong>
+                    </div>
+                    <div class="review-row">
+                        <span>Tiket Dewasa</span>
+                        <strong id="reviewAdult">0 x Rp 15.000</strong>
+                    </div>
+                    <div class="review-row">
+                        <span>Tiket Anak</span>
+                        <strong id="reviewChild">0 x Rp 10.000</strong>
+                    </div>
+                    <div class="review-row">
+                        <span>Nama Pemesan</span>
+                        <strong id="reviewName">-</strong>
+                    </div>
+                    <div class="review-row">
+                        <span>Kontak</span>
+                        <strong id="reviewContact">-</strong>
+                    </div>
+                </div>
+
+                <div class="review-total" id="reviewTotal">Rp 0</div>
+
+                <div class="wizard-buttons">
+                    <button class="btn-prev" onclick="prevStep(2)">Kembali</button>
+                    <button class="btn-next" onclick="goToPayment()">Bayar Sekarang <i class="fas fa-lock"></i></button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Pembayaran (Hidden initially) -->
+            <div class="wizard-step" id="step4">
+                <h3 style="margin-bottom:20px;">Metode Pembayaran</h3>
+                <div class="payment-options">
+                    <div class="payment-option" onclick="selectPayment(this, 'qris')">
+                        <div class="radio-circle"></div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <i class="fas fa-qrcode" style="font-size:1.5rem;"></i>
+                            <div>
+                                <strong>QRIS</strong>
+                                <div style="font-size:0.8rem;">GoPay, OVO, Dana, LinkAja</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment(this, 'bank')">
+                        <div class="radio-circle"></div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <i class="fas fa-university" style="font-size:1.5rem;"></i>
+                            <div>
+                                <strong>Transfer Bank</strong>
+                                <div style="font-size:0.8rem;">BCA, Mandiri, BRI</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-buttons" style="margin-top:30px;">
+                    <button class="btn-prev" onclick="prevStep(3)">Batal</button>
+                    <button class="btn-next" id="payButton" onclick="processPayment()" disabled>Proses Pembayaran</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <!-- =========================================
+         NEW BOOKING SECTION END
+         ========================================= -->
+
+    <section id="maps" class="maps">
+        <div class="section-title reveal">Denah Lokasi</div>
+        <div class="maps-container reveal">
+            <div class="map-header">
+                <h3 class="map-title">Wisata Sumbersira</h3>
+                <p class="map-address">Jl. Sunan Gunungjati, Putuk Utara, Putukrejo, Kec. Gondanglegi, Kabupaten Malang, Jawa Timur 65174</p>
+                <a href="https://maps.google.com/?q=Jl.+Sunan+Gunungjati,+Putuk+Utara,+Putukrejo,+Kec.+Gondanglegi,+Kabupaten+Malang,+Jawa+Timur+65174" target="_blank" class="map-link">Buka di Google Maps</a>
+            </div>
+            <div class="map-iframe-container">
+                <iframe 
+                    class="map-iframe"
+                    src="https://maps.google.com/maps?q=Jl.+Sunan+Gunungjati,+Putuk+Utara,+Putukrejo,+Kec.+Gondanglegi,+Kabupaten+Malang,+Jawa+Timur+65174&hl=id&z=16&output=embed"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <h2 class="logo">SUMBERSIRA</h2>
+        <p>&copy; 2026 Wisata Sumbersira.</p>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+        
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        if (currentTheme === 'light') {
+            body.classList.add('light-mode');
+            themeIcon.textContent = '☀️';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        // Bubble Creation and Interaction
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        const bubbleCount = 20;
+        const mousePosition = { x: 0, y: 0 };
+        const bubbleData = [];
+        
+        function createBubbles() {
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                const size = Math.random() * 50 + 10;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                bubble.style.left = `${left}%`;
+                bubble.style.top = `${top}%`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s, ${Math.random() * 3 + 2}s`;
+                bubble.style.animationDelay = `${Math.random() * 5}s, ${Math.random() * 2}s`;
+                
+                bubbleData.push({
+                    element: bubble,
+                    originalLeft: left,
+                    originalTop: top,
+                    size: size,
+                    currentLeft: left,
+                    currentTop: top,
+                    velocityX: 0,
+                    velocityY: 0
+                });
+                
+                bubbleContainer.appendChild(bubble);
+            }
+        }
+        
+        document.addEventListener('mousemove', (e) => {
+            mousePosition.x = e.clientX;
+            mousePosition.y = e.clientY;
+        });
+        
+        function updateBubbles() {
+            bubbleData.forEach(bubble => {
+                const rect = bubble.element.getBoundingClientRect();
+                const bubbleCenterX = rect.left + rect.width / 2;
+                const bubbleCenterY = rect.top + rect.height / 2;
+                const dx = bubbleCenterX - mousePosition.x;
+                const dy = bubbleCenterY - mousePosition.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 150) {
+                    const force = (150 - distance) / 150;
+                    const angle = Math.atan2(dy, dx);
+                    bubble.velocityX += Math.cos(angle) * force * 2;
+                    bubble.velocityY += Math.sin(angle) * force * 2;
+                }
+                
+                const returnForceX = (bubble.originalLeft - bubble.currentLeft) * 0.05;
+                const returnForceY = (bubble.originalTop - bubble.currentTop) * 0.05;
+                
+                bubble.velocityX += returnForceX;
+                bubble.velocityY += returnForceY;
+                
+                bubble.velocityX *= 0.92;
+                bubble.velocityY *= 0.92;
+                
+                bubble.currentLeft += bubble.velocityX;
+                bubble.currentTop += bubble.velocityY;
+                
+                bubble.element.style.left = `${bubble.currentLeft}%`;
+                bubble.element.style.top = `${bubble.currentTop}%`;
+            });
+            
+            requestAnimationFrame(updateBubbles);
+        }
+        
+        createBubbles();
+        updateBubbles();
+        
+        // Robot AI Functions
+        const robot = document.getElementById('robot');
+        
+        function showRobotError() {
+            robot.classList.remove('idle', 'success');
+            robot.classList.add('error');
+            setTimeout(() => {
+                robot.classList.remove('error');
+                robot.classList.add('idle');
+            }, 1500);
+        }
+        
+        function showRobotSuccess() {
+            robot.classList.remove('idle', 'error');
+            robot.classList.add('success');
+            setTimeout(() => {
+                robot.classList.remove('success');
+                robot.classList.add('idle');
+            }, 1500);
+        }
+        
+        // Auth Handling
+        const overlay = document.getElementById('authOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+
+        document.getElementById('openLogin').onclick = () => { 
+            overlay.style.display = 'flex'; 
+            switchAuth('login');
+            robot.classList.remove('error', 'success');
+            robot.classList.add('idle');
+        };
+        
+        document.getElementById('openSignup').onclick = () => { 
+            overlay.style.display = 'flex'; 
+            switchAuth('signup');
+            robot.classList.remove('error', 'success');
+            robot.classList.add('idle');
+        };
+        
+        document.getElementById('closeAuth').onclick = () => { overlay.style.display = 'none'; };
+
+        function switchAuth(type) {
+            if(type === 'login') { 
+                loginForm.style.display = 'block'; 
+                signupForm.style.display = 'none'; 
+            } else { 
+                loginForm.style.display = 'none'; 
+                signupForm.style.display = 'block'; 
+            }
+        }
+        
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email === 'demo@example.com' && password === 'password') {
+                showRobotSuccess();
+                setTimeout(() => {
+                    alert('Login berhasil! Selamat datang di Sumber Sira.');
+                    overlay.style.display = 'none';
+                    document.getElementById('loginFormElement').reset();
+                }, 1500);
+            } else {
+                showRobotError();
+                setTimeout(() => {
+                    alert('Email atau password salah. Coba: demo@example.com / password');
+                }, 800);
+            }
+        });
+        
+        document.getElementById('signupFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showRobotSuccess();
+            setTimeout(() => {
+                alert('Pendaftaran berhasil! Silakan login dengan akun baru Anda.');
+                switchAuth('login');
+                document.getElementById('signupFormElement').reset();
+            }, 1500);
+        });
+
+        // --- Gallery Navigation Logic (FIXED & IMPROVED) ---
+        const track = document.getElementById('orbitTrack');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const cards = document.querySelectorAll('.gallery-card');
+        
+        let currentIndex = 0;
+        
+        function updateGalleryState() {
+            const isMobile = window.innerWidth <= 768;
+            const cardWidth = isMobile ? 280 : 350;
+            const gap = 40; 
+            const step = cardWidth + gap;
+            
+            const translateX = -(currentIndex * step);
+            track.style.transform = `translateX(${translateX}px)`;
+            
+            cards.forEach(card => card.classList.remove('active'));
+            
+            const safeIndex = Math.max(0, Math.min(currentIndex, cards.length - 1));
+            if(cards[safeIndex]) {
+                cards[safeIndex].classList.add('active');
+            }
+        }
+
+        function moveGallery(direction) {
+            const totalCards = cards.length;
+            let newIndex = currentIndex + direction;
+
+            if (newIndex < 0) newIndex = 0;
+            if (newIndex >= totalCards) newIndex = totalCards - 1;
+
+            currentIndex = newIndex;
+            updateGalleryState();
+        }
+
+        nextBtn.addEventListener('click', () => moveGallery(1));
+        prevBtn.addEventListener('click', () => moveGallery(-1));
+        
+        window.addEventListener('resize', updateGalleryState);
+        
+        updateGalleryState();
+
+        /* =========================================
+           NEW BOOKING LOGIC START
+           ========================================= */
+        const prices = { adult: 15000, child: 10000 };
+        let bookingData = {
+            date: '',
+            adults: 1,
+            children: 0,
+            total: 0,
+            name: '',
+            email: '',
+            phone: '',
+            method: ''
+        };
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('visitDate').setAttribute('min', today);
+
+        function calculateTotal() {
+            const a = parseInt(document.getElementById('adultQty').value) || 0;
+            const c = parseInt(document.getElementById('childQty').value) || 0;
+            
+            if (a + c > 20) {
+                alert('Maaf, maksimal pemesanan online adalah 20 tiket.');
+                document.getElementById('adultQty').value = 1;
+                document.getElementById('childQty').value = 0;
+                return calculateTotal();
+            }
+
+            const total = (a * prices.adult) + (c * prices.child);
+            document.getElementById('estTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            bookingData.adults = a;
+            bookingData.children = c;
+            bookingData.total = total;
+            return total;
+        }
+
+        function updateIndicators(step) {
+            for(let i=1; i<=4; i++) {
+                const el = document.getElementById(`stepIndicator${i}`);
+                if(i < step) {
+                    el.className = 'step-indicator completed';
+                    el.innerHTML = '<i class="fas fa-check"></i>';
+                } else if (i === step) {
+                    el.className = 'step-indicator active';
+                    el.innerHTML = i;
+                } else {
+                    el.className = 'step-indicator';
+                    el.innerHTML = i;
+                }
+            }
+        }
+
+        function nextStep(step) {
+            if(step === 2) {
+                const date = document.getElementById('visitDate').value;
+                if(!date) { alert('Harap pilih tanggal kunjungan!'); return; }
+                if(bookingData.adults + bookingData.children === 0) { alert('Minimal pesan 1 tiket!'); return; }
+                bookingData.date = date;
+            }
+            if(step === 3) {
+                const name = document.getElementById('custName').value;
+                const email = document.getElementById('custEmail').value;
+                const phone = document.getElementById('custPhone').value;
+                
+                if(!name || !email || !phone) { alert('Harap lengkapi data pemesan!'); return; }
+                bookingData.name = name;
+                bookingData.email = email;
+                bookingData.phone = phone;
+
+                document.getElementById('reviewDate').textContent = bookingData.date;
+                document.getElementById('reviewAdult').textContent = `${bookingData.adults} x Rp ${prices.adult.toLocaleString('id-ID')}`;
+                document.getElementById('reviewChild').textContent = `${bookingData.children} x Rp ${prices.child.toLocaleString('id-ID')}`;
+                document.getElementById('reviewName').textContent = bookingData.name;
+                document.getElementById('reviewContact').textContent = `${bookingData.email} / ${bookingData.phone}`;
+                document.getElementById('reviewTotal').textContent = `Rp ${bookingData.total.toLocaleString('id-ID')}`;
+            }
+
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active-step'));
+            document.getElementById(`step${step}`).classList.add('active-step');
+            updateIndicators(step);
+        }
+
+        function prevStep(step) {
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active-step'));
+            document.getElementById(`step${step}`).classList.add('active-step');
+            updateIndicators(step);
+        }
+
+        function goToPayment() {
+            nextStep(4);
+        }
+
+        function selectPayment(el, method) {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            bookingData.method = method;
+            document.getElementById('payButton').disabled = false;
+        }
+
+        // Process Payment & Ticket
+        const processingOverlay = document.getElementById('processingOverlay');
+        const processingRobot = document.getElementById('processingRobot');
+        const processingText = document.getElementById('processingText');
+
+        function processPayment() {
+            processingOverlay.style.display = 'flex';
+            processingRobot.className = 'robot robot-thinking';
+            processingText.textContent = 'Memproses Pembayaran...';
+
+            setTimeout(() => {
+                processingText.textContent = 'Membuat E-Ticket...';
+                setTimeout(() => {
+                    processingRobot.className = 'robot robot-success';
+                    processingText.textContent = 'Pembayaran Berhasil!';
+                    
+                    setTimeout(() => {
+                        processingOverlay.style.display = 'none';
+                        showTicket();
+                    }, 1500);
+                }, 1500);
+            }, 2000);
+        }
+
+        function showTicket() {
+            const modal = document.getElementById('ticket-modal');
+            const bookingCode = 'SS-' + Math.floor(Math.random() * 100000);
+            
+            document.getElementById('ticketName').textContent = bookingData.name;
+            document.getElementById('ticketDate').textContent = bookingData.date;
+            document.getElementById('ticketAdultQty').textContent = bookingData.adults;
+            document.getElementById('ticketChildQty').textContent = bookingData.children;
+            document.getElementById('ticketTotal').textContent = `Rp ${bookingData.total.toLocaleString('id-ID')}`;
+            document.getElementById('bookingCode').textContent = bookingCode;
+
+            const qrData = `NAMA:${bookingData.name}|DATE:${bookingData.date}|CODE:${bookingCode}|TOTAL:${bookingData.total}`;
+            document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
+
+            modal.style.display = 'flex';
+        }
+
+        function closeTicketModal() {
+            document.getElementById('ticket-modal').style.display = 'none';
+            location.reload(); 
+        }
+
+        function sendToWhatsApp() {
+            const text = `Halo, saya sudah memesan tiket Sumber Sira.%0A%0ANama: ${bookingData.name}%0ATanggal: ${bookingData.date}%0ATotal: Rp ${bookingData.total.toLocaleString('id-ID')}`;
+            window.open(`https://wa.me/6281234567890?text=${text}`, '_blank');
+        }
+        /* =========================================
+           NEW BOOKING LOGIC END
+           ========================================= */
+
+        // Scroll Effects
+        window.onscroll = () => {
+            document.querySelectorAll('.parallax').forEach(el => {
+                el.style.transform = `translateY(${window.scrollY * (el.dataset.speed - 1) * 0.5}px)`;
+            });
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight * 0.9) el.classList.add('visible');
+            });
+        };
+    </script>
+</body>
+</html>
